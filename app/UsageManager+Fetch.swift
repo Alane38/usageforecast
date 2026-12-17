@@ -74,23 +74,19 @@ extension UsageManager {
             completion(knownId)
             return
         }
-        guard let request = claudeRequest("https://claude.ai/api/bootstrap",
-                                          headers: ["Cookie": "sessionKey=\(sessionCookie)"]) else {
+        // Le cookie peut être l'en-tête complet collé depuis le navigateur : ne pas le préfixer une seconde fois.
+        let cookieHeader = sessionCookie.contains("=") ? sessionCookie : "sessionKey=\(sessionCookie)"
+        guard let request = claudeRequest("https://claude.ai/api/bootstrap", headers: browserHeaders(cookie: cookieHeader)) else {
             completion(nil)
             return
         }
         NSLog("📡 Lecture de bootstrap pour trouver l'organisation…")
-        perform(request) { data, _ in
-            let orgId = data.flatMap(Self.lastActiveOrganizationId(inBootstrap:))
-            NSLog(orgId == nil ? "❌ Organisation introuvable dans bootstrap" : "✅ Organisation lue dans bootstrap")
+        perform(request) { data, response in
+            let status = (response as? HTTPURLResponse)?.statusCode ?? -1
+            let orgId = data.flatMap(OrganizationList.fromBootstrap)
+            NSLog(orgId == nil ? "❌ Organisation introuvable dans bootstrap (HTTP \(status))" : "✅ Organisation lue dans bootstrap")
             completion(orgId)
         }
-    }
-
-    private static func lastActiveOrganizationId(inBootstrap data: Data) -> String? {
-        let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-        let account = root?["account"] as? [String: Any]
-        return account?["lastActiveOrgId"] as? String
     }
 
     // MARK: Suivi des réponses

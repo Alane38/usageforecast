@@ -2,6 +2,11 @@
 
 Format : une section par version, la plus récente en haut.
 
+## Non publié
+
+### Corrigé
+- **Connexion par cookie : « impossible de récupérer l'ID de l'organisation ».** Claude a retiré `account.lastActiveOrgId` de la réponse de `/api/bootstrap` (constaté le 17/12/2026) : l'identifiant est maintenant dans `account.memberships[].organization.uuid`. L'app lit les adhésions et choisit l'organisation avec la capacité « chat ». La requête envoie aussi des en-têtes de navigateur et ne préfixe plus `sessionKey=` un cookie collé en entier.
+
 ## 1.19.5 : 4 novembre 2026
 
 ### Amélioré
