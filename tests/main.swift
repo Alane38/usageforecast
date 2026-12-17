@@ -494,6 +494,12 @@ check(orgs[1].name == "Organisation bbb-2" && !orgs[1].hasChat, "organisations :
 check(OrganizationList.followable(orgs).map(\.id) == ["aaa-1", "ccc-3"], "organisations : seules celles avec chat sont proposées")
 check(OrganizationList.followable([orgs[1]]).count == 1, "organisations : sans aucune capacité chat -> toutes")
 check(OrganizationList.parse(Data("{\"error\":1}".utf8)).isEmpty && OrganizationList.parse(Data()).isEmpty, "organisations : réponse inattendue -> vide")
+// Heures de remise à zéro : Claude a retiré les fractions de seconde (constaté le 17/12/2026), l'app doit lire les deux formes.
+let resetExpected = ISO8601DateFormatter().date(from: "2026-12-17T17:00:00Z")
+check(ResetDate.parse("2026-12-17T17:00:00+00:00") == resetExpected, "reset : date sans fractions de seconde lue (format actuel de Claude)")
+check(ResetDate.parse("2026-12-17T17:00:00Z") == resetExpected, "reset : date en Z sans fractions lue")
+check(ResetDate.parse("2026-12-17T17:00:00.123456+00:00").map { abs($0.timeIntervalSince(resetExpected ?? Date()) - 0.123456) < 0.001 } == true, "reset : date avec fractions toujours lue (ancien format)")
+check(ResetDate.parse("") == nil && ResetDate.parse("pas une date") == nil, "reset : texte invalide -> pas de date")
 // bootstrap : Claude a retiré account.lastActiveOrgId (constaté le 17/12/2026) au profit de account.memberships[].organization.
 let bootstrapLegacy = Data(#"{"account":{"lastActiveOrgId":"old-1","memberships":[]}}"#.utf8)
 let bootstrapNow = Data(#"{"account":{"memberships":[{"organization":{"uuid":"api-2","capabilities":["api"]}},{"organization":{"uuid":"chat-3","capabilities":["chat","claude_max"]}}]}}"#.utf8)

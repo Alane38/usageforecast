@@ -2,6 +2,11 @@
 
 Format : une section par version, la plus récente en haut.
 
+## Non publié
+
+### Corrigé
+- **Plus de « En rythme », de « reset dans… », de budget du jour ni de planning (17/12/2026).** Claude a retiré les fractions de seconde de `resets_at` (`2026-12-17T17:00:00+00:00` au lieu de `…:00.123456+00:00`) et l'app, qui exigeait les fractions, ne lisait plus les heures de remise à zéro : sans elles, aucune projection n'est possible. Les deux formes sont maintenant lues (`ResetDate`).
+
 ## 1.19.6 : 17 décembre 2026
 
 ### Corrigé

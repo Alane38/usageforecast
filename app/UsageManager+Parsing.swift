@@ -20,9 +20,7 @@ private struct WindowReading {
 
     private static func resetDate(in node: [String: Any], label: String) -> Date? {
         guard let text = node["resets_at"] as? String else { return nil }
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        let parsed = formatter.date(from: text)
+        let parsed = ResetDate.parse(text)
         NSLog(parsed == nil ? "❌ \(label) : date de remise à zéro illisible (\(text))"
                             : "🕐 \(label) : remise à zéro le \(parsed!)")
         return parsed
