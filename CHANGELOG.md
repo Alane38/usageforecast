@@ -2,9 +2,10 @@
 
 Format : une section par version, la plus récente en haut.
 
-## Non publié
+## 1.19.6 : 17 décembre 2026
 
 ### Corrigé
+- **Statistiques : le « ? » de fiabilité s'ouvre dans une bulle** au survol et au clic (l'infobulle système ne s'affichait pas dans la fenêtre des réglages). *(Le zip de la 1.19.5 n'a pas pu être publié : GitHub Actions était en panne.)*
 - **Connexion par cookie : « impossible de récupérer l'ID de l'organisation ».** Claude a retiré `account.lastActiveOrgId` de la réponse de `/api/bootstrap` (constaté le 17/12/2026) : l'identifiant est maintenant dans `account.memberships[].organization.uuid`. L'app lit les adhésions et choisit l'organisation avec la capacité « chat ». La requête envoie aussi des en-têtes de navigateur et ne préfixe plus `sessionKey=` un cookie collé en entier.
 
 ## 1.19.5 : 4 novembre 2026
